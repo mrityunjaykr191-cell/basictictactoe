@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tic Tac Toe</title>
+    <style>
+      :root {
+        --bg: #f6f2e9;
+        --ink: #22211d;
+        --accent: #2e6f9e;
+        --accent-2: #e07a5f;
+        --card: #fff7ea;
+        --grid: #d9cbb5;
+        --shadow: 0 12px 30px rgba(24, 18, 10, 0.18);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "Alegreya Sans", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(1200px 600px at 20% 10%, #fffdf7 0%, transparent 70%),
+          radial-gradient(900px 500px at 90% 20%, #f6e5d5 0%, transparent 65%),
+          linear-gradient(180deg, #f8efe1 0%, #f1e2cf 100%);
+      }
+
+      .board-wrap {
+        width: min(92vw, 520px);
+        background: var(--card);
+        border: 2px solid var(--grid);
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .board-wrap::before {
+        content: "";
+        position: absolute;
+        inset: -60px -80px auto auto;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, rgba(224, 122, 95, 0.25), transparent 65%);
+        pointer-events: none;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin: 0;
+        letter-spacing: 0.03em;
+      }
+
+      .status {
+        font-size: 0.95rem;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #fff0df;
+        border: 1px solid #edd6c1;
+      }
+
+      .score {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .score-card {
+        background: white;
+        border: 1px solid #edd6c1;
+        border-radius: 14px;
+        padding: 10px 12px;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .score-card span {
+        display: block;
+        font-size: 1.2rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        background: #f3e8d9;
+        padding: 12px;
+        border-radius: 18px;
+      }
+
+      .cell {
+        aspect-ratio: 1 / 1;
+        border-radius: 16px;
+        border: 2px solid var(--grid);
+        background: #fffefb;
+        font-size: 2.6rem;
+        font-weight: 700;
+        color: var(--ink);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+
+      .cell:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(32, 24, 12, 0.14);
+      }
+
+      .cell.x {
+        color: var(--accent);
+      }
+
+      .cell.o {
+        color: var(--accent-2);
+      }
+
+      .cell.win {
+        background: #e6f3ff;
+        border-color: #b7d6ef;
+        animation: pulse 0.8s ease-in-out infinite alternate;
+      }
+
+      @keyframes pulse {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.05);
+        }
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px 16px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        background: var(--accent);
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+
+      button.secondary {
+        background: transparent;
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        background: #255b82;
+      }
+
+      button.secondary:hover {
+        background: #edf5fb;
+      }
+
+      .turn-indicator {
+        margin-top: 14px;
+        font-size: 0.95rem;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #edf5fb;
+        color: var(--accent);
+        font-weight: 600;
+        margin-left: 8px;
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        .cell {
+          font-size: 2.1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="board-wrap">
+      <header>
+        <h1>Tic Tac Toe</h1>
+        <div class="status" id="status">Ready to play</div>
+      </header>
+
+      <section class="score">
+        <div class="score-card">X Wins<span id="score-x">0</span></div>
+        <div class="score-card">Ties<span id="score-ties">0</span></div>
+        <div class="score-card">O Wins<span id="score-o">0</span></div>
+      </section>
+
+      <section class="grid" id="grid">
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+      </section>
+
+      <div class="turn-indicator">
+        Current turn:
+        <span class="badge" id="turn-badge">X</span>
+      </div>
+
+      <section class="controls">
+        <button id="reset">New Round</button>
+        <button class="secondary" id="clear">Clear Score</button>
+      </section>
+    </main>
+
+    <script>
+      const cells = Array.from(document.querySelectorAll(".cell"));
+      const statusEl = document.getElementById("status");
+      const turnBadge = document.getElementById("turn-badge");
+      const scoreX = document.getElementById("score-x");
+      const scoreO = document.getElementById("score-o");
+      const scoreTies = document.getElementById("score-ties");
+      const resetBtn = document.getElementById("reset");
+      const clearBtn = document.getElementById("clear");
+
+      const winningCombos = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+      ];
+
+      let board = Array(9).fill("");
+      let currentPlayer = "X";
+      let gameOver = false;
+      let scores = { X: 0, O: 0, ties: 0 };
+
+      const setStatus = (text) => {
+        statusEl.textContent = text;
+      };
+
+      const updateScores = () => {
+        scoreX.textContent = scores.X;
+        scoreO.textContent = scores.O;
+        scoreTies.textContent = scores.ties;
+      };
+
+      const highlightWin = (combo) => {
+        combo.forEach((index) => cells[index].classList.add("win"));
+      };
+
+      const clearHighlights = () => {
+        cells.forEach((cell) => cell.classList.remove("win"));
+      };
+
+      const checkWinner = () => {
+        for (const combo of winningCombos) {
+          const [a, b, c] = combo;
+          if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            return combo;
+          }
+        }
+        return null;
+      };
+
+      const handleCellClick = (event) => {
+        const index = Number(event.currentTarget.dataset.index);
+        if (board[index] || gameOver) return;
+
+        board[index] = currentPlayer;
+        event.currentTarget.textContent = currentPlayer;
+        event.currentTarget.classList.add(currentPlayer.toLowerCase());
+
+        const winnerCombo = checkWinner();
+        if (winnerCombo) {
+          gameOver = true;
+          highlightWin(winnerCombo);
+          scores[currentPlayer] += 1;
+          updateScores();
+          setStatus(`${currentPlayer} wins the round!`);
+          return;
+        }
+
+        if (board.every((cell) => cell)) {
+          gameOver = true;
+          scores.ties += 1;
+          updateScores();
+          setStatus("It's a tie! Another round?");
+          return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        turnBadge.textContent = currentPlayer;
+        setStatus(`Player ${currentPlayer}'s turn`);
+      };
+
+      const resetBoard = () => {
+        board = Array(9).fill("");
+        currentPlayer = "X";
+        gameOver = false;
+        cells.forEach((cell) => {
+          cell.textContent = "";
+          cell.classList.remove("x", "o", "win");
+        });
+        turnBadge.textContent = currentPlayer;
+        setStatus("New round started!");
+      };
+
+      const clearScoreboard = () => {
+        scores = { X: 0, O: 0, ties: 0 };
+        updateScores();
+        resetBoard();
+        setStatus("Scores cleared. Fresh start!");
+      };
+
+      cells.forEach((cell) => cell.addEventListener("click", handleCellClick));
+      resetBtn.addEventListener("click", resetBoard);
+      clearBtn.addEventListener("click", clearScoreboard);
+
+      setStatus("Player X's turn");
+      updateScores();
+    </script>
+  </body>
+</html>
